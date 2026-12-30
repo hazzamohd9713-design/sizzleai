@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SizzleAI — Global Recipes in Under 60 Minutes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF6F0',
+            espresso: '#231A16',
+            terracotta: '#C85A32',
+            saffron: '#E3A83B',
+            sage: '#5E7A61',
+          },
+          fontFamily: {
+            display: ['Fraunces', 'serif'],
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF6F0;
+      color: #231A16;
+      font-family: 'Inter', sans-serif;
+    }
+    .font-display {
+      font-family: 'Fraunces', serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Sticky Navigation -->
+  <header class="sticky top-0 z-40 bg-cream/90 backdrop-blur border-b border-espresso/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2">
+        <span class="w-8 h-8 rounded-full bg-terracotta text-cream flex items-center justify-center font-display font-bold text-lg">S</span>
+        <span class="font-display text-2xl font-bold tracking-tight">Sizzle<span class="text-terracotta">AI</span></span>
+      </a>
+      <nav class="hidden sm:flex items-center gap-6 text-sm font-medium text-espresso/80">
+        <a href="#generator" class="hover:text-terracotta transition">Quick Generator</a>
+        <a href="#library" class="hover:text-terracotta transition">Explore Recipes</a>
+        <button id="navFavBtn" class="flex items-center gap-1.5 hover:text-terracotta transition">
+          <span>Favorites</span>
+          <span id="favCount" class="px-2 py-0.5 text-xs rounded-full bg-terracotta/15 text-terracotta font-semibold">0</span>
+        </button>
+      </nav>
+      <a href="#generator" class="sm:hidden px-3 py-1.5 rounded-full bg-terracotta text-cream text-xs font-semibold">Generate</a>
+    </div>
+  </header>
+
+  <!-- Hero & Quick Generator -->
+  <section id="generator" class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-16">
+    <div class="text-center max-w-2xl mx-auto mb-10">
+      <span class="inline-block px-3 py-1 rounded-full bg-sage/15 text-sage text-xs font-semibold uppercase tracking-wider mb-4">
+        All-Inclusive Global Kitchen • Under 60 Min
+      </span>
+      <h1 class="font-display text-4xl sm:text-6xl font-bold leading-tight mb-4">
+        Cravings in, dinner & dessert out.
+      </h1>
+      <p class="text-espresso/70 text-base sm:text-lg">
+        Tell SizzleAI what's in your fridge, pick savory or sweet, and get a globally inspired recipe you can finish in under an hour.
+      </p>
+    </div>
+
+    <!-- Generator Card -->
+    <div class="bg-white rounded-3xl shadow-sm border border-espresso/10 p-6 sm:p-8 max-w-3xl mx-auto">
+      <div class="grid sm:grid-cols-2 gap-4 mb-4">
+        <div>
+          <label for="ingredientsInput" class="block text-xs font-semibold uppercase tracking-wider text-espresso/60 mb-1.5">Ingredients or craving</label>
+          <input id="ingredientsInput" type="text" placeholder="e.g., chicken, mango, dark chocolate, chickpeas..."
+            class="w-full px-4 py-3 rounded-xl border border-espresso/15 bg-cream/40 focus:outline-none focus:ring-2 focus:ring-terracotta/40" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="typeSelect" class="block text-xs font-semibold uppercase tracking-wider text-espresso/60 mb-1.5">Type</label>
+            <select id="typeSelect" class="w-full px-3 py-3 rounded-xl border border-espresso/15 bg-cream/40 focus:outline-none focus:ring-2 focus:ring-terracotta/40">
+              <option value="Any">Any</option>
+              <option value="Savory">Savory</option>
+              <option value="Dessert">Dessert</option>
+            </select>
+          </div>
+          <div>
+            <label for="timeSelect" class="block text-xs font-semibold uppercase tracking-wider text-espresso/60 mb-1.5">Max Time</label>
+            <select id="timeSelect" class="w-full px-3 py-3 rounded-xl border border-espresso/15 bg-cream/40 focus:outline-none focus:ring-2 focus:ring-terracotta/40">
+              <option value="60">60 min</option>
+              <option value="45">45 min</option>
+              <option value="30">30 min</option>
+              <option value="15">15 min</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <button id="generateBtn" class="w-full py-3.5 rounded-xl bg-terracotta hover:bg-terracotta/90 text-cream font-semibold transition flex items-center justify-center gap-2">
+        <span>Generate Recipe</span>
+        <span id="genSpinner" class="hidden w-4 h-4 border-2 border-cream/40 border-t-cream rounded-full animate-spin"></span>
+      </button>
+
+      <div id="generatedResult" class="hidden mt-6 p-5 rounded-2xl bg-cream border border-espresso/10"></div>
+    </div>
+  </section>
+
+  <!-- Filterable Recipe Library -->
+  <section id="library" class="max-w-6xl mx-auto px-4 sm:px-6 pb-20">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+      <div>
+        <h2 class="font-display text-3xl font-bold">Global Recipe Library</h2>
+        <p class="text-espresso/70 text-sm mt-1">Savory dishes and desserts from every corner of the world, all under 60 minutes.</p>
+      </div>
+      <div class="flex flex-wrap gap-2" id="filterBar">
+        <button data-filter="All" class="filter-btn px-4 py-1.5 rounded-full text-sm font-medium bg-espresso text-cream">All</button>
+        <button data-filter="Savory" class="filter-btn px-4 py-1.5 rounded-full text-sm font-medium bg-white border border-espresso/15 hover:border-terracotta">Savory</button>
+        <button data-filter="Dessert" class="filter-btn px-4 py-1.5 rounded-full text-sm font-medium bg-white border border-espresso/15 hover:border-terracotta">Desserts</button>
+        <button data-filter="Under30" class="filter-btn px-4 py-1.5 rounded-full text-sm font-medium bg-white border border-espresso/15 hover:border-terracotta">≤ 30 Min</button>
+        <button data-filter="Favorites" class="filter-btn px-4 py-1.5 rounded-full text-sm font-medium bg-white border border-espresso/15 hover:border-terracotta">Favorites</button>
+      </div>
+    </div>
+
+    <div id="recipeGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  </section>
+
+  <!-- Recipe Detail Modal -->
+  <div id="recipeModal" class="hidden fixed inset-0 z-50 bg-espresso/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-cream rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative shadow-2xl">
+      <button id="closeModal" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-white border border-espresso/15 flex items-center justify-center hover:bg-espresso hover:text-cream transition">✕</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-espresso/10 py-8 text-center text-sm text-espresso/60">
+    <p>SizzleAI — All-inclusive AI recipe generator for savory dishes & desserts under 60 minutes.</p>
+  </footer>
+
+  <script>
+    const recipes = [
+      {
+        id: 'harissa-chickpeas',
+        title: 'Smoky Harissa Chickpeas & Lemon Yogurt',
+        type: 'Savory',
+        cuisine: 'North African',
+        time: 20,
+        servings: 2,
+        accent: 'bg-terracotta/15 text-terracotta',
+        desc: 'Crispy spiced chickpeas simmered in rose harissa over cool whipped garlic yogurt.',
+        ingredients: [
+          { qty: 1, unit: 'can', name: 'chickpeas, drained & rinsed' },
+          { qty: 2, unit: 'tbsp', name: 'harissa paste' },
+          { qty: 1, unit: 'cup', name: 'Greek yogurt' },
+          { qty: 1, unit: 'clove', name: 'garlic, grated' },
+          { qty: 0.5, unit: 'lemon', name: 'juice & zest' }
+        ],
+        steps: [
+          'Heat olive oil in a skillet over medium-high heat and toss in dried chickpeas for 5 minutes until crisp.',
+          'Stir in harissa paste and a splash of water, simmering 5 minutes until glossy.',
+          'Whisk Greek yogurt with grated garlic, lemon zest, and salt.',
+          'Spread yogurt on a plate, spoon warm chickpeas on top, and finish with lemon juice.'
+        ]
+      },
+      {
+        id: 'mango-coconut-mousse',
+        title: 'Cardamom Mango Coconut Mousse',
+        type: 'Dessert',
+        cuisine: 'South Asian',
+        time: 15,
+        servings: 4,
+        accent: 'bg-saffron/25 text-espresso',
+        desc: 'Silky no-bake dessert blending ripe mango, chilled coconut cream, and warm cardamom.',
+        ingredients: [
+          { qty: 2, unit: 'cups', name: 'ripe mango chunks' },
+          { qty: 1, unit: 'can', name: 'chilled coconut cream' },
+          { qty: 2, unit: 'tbsp', name: 'honey or maple syrup' },
+          { qty: 0.5, unit: 'tsp', name: 'ground cardamom' }
+        ],
+        steps: [
+          'Blend mango chunks with honey and ground cardamom until completely smooth.',
+          'Whip chilled coconut cream in a bowl until soft peaks form.',
+          'Gently fold the mango puree into the whipped coconut cream.',
+          'Spoon into glasses and chill for 10 minutes before serving.'
+        ]
+      },
+      {
+        id: 'gochujang-noodles',
+        title: '15-Minute Gochujang Garlic Noodles',
+        type: 'Savory',
+        cuisine: 'Korean Fusion',
+        time: 15,
+        servings: 2,
+        accent: 'bg-sage/20 text-sage',
+        desc: 'Chewy noodles coated in a glossy sweet-spicy gochujang, soy, and garlic butter sauce.',
+        ingredients: [
+          { qty: 200, unit: 'g', name: 'wheat or udon noodles' },
+          { qty: 2, unit: 'tbsp', name: 'gochujang paste' },
+          { qty: 2, unit: 'tbsp', name: 'soy sauce' },
+          { qty: 1, unit: 'tbsp', name: 'brown sugar' },
+          { qty: 3, unit: 'cloves', name: 'garlic, minced' }
+        ],
+        steps: [
+          'Boil noodles according to package instructions, reserving half a cup of pasta water.',
+          'Sauté minced garlic in butter for 1 minute until fragrant.',
+          'Add gochujang, soy sauce, brown sugar, and pasta water, stirring until glossy.',
+          'Toss noodles in the sauce and top with sliced scallions and sesame seeds.'
+        ]
+      },
+      {
+        id: 'churro-bites',
+        title: 'Air-Fryer Cinnamon Churro Bites',
+        type: 'Dessert',
+        cuisine: 'Mexican / Spanish',
+        time: 25,
+        servings: 4,
+        accent: 'bg-saffron/25 text-espresso',
+        desc: 'Golden crisp pastry bites rolled in cinnamon sugar with quick dark chocolate dip.',
+        ingredients: [
+          { qty: 1, unit: 'cup', name: 'all-purpose flour' },
+          { qty: 1, unit: 'cup', name: 'water' },
+          { qty: 3, unit: 'tbsp', name: 'butter' },
+          { qty: 2, unit: 'tbsp', name: 'cinnamon sugar' },
+          { qty: 100, unit: 'g', name: 'dark chocolate chips' }
+        ],
+        steps: [
+          'Simmer water and butter, then stir in flour until a smooth dough ball forms.',
+          'Pipe or spoon small bite-sized pieces onto parchment.',
+          'Air-fry or bake at 190°C (375°F) for 12–15 minutes until golden.',
+          'Toss in cinnamon sugar and serve with melted dark chocolate.'
+        ]
+      },
+      {
+        id: 'lemon-herb-salmon',
+        title: 'Za’atar & Lemon Sheet-Pan Salmon',
+        type: 'Savory',
+        cuisine: 'Levantine',
+        time: 30,
+        servings: 2,
+        accent: 'bg-terracotta/15 text-terracotta',
+        desc: 'Flaky roasted salmon crusted with earthy za’atar alongside blistered cherry tomatoes.',
+        ingredients: [
+          { qty: 2, unit: 'fillets', name: 'salmon' },
+          { qty: 2, unit: 'tbsp', name: 'za’atar seasoning' },
+          { qty: 1, unit: 'cup', name: 'cherry tomatoes' },
+          { qty: 2, unit: 'tbsp', name: 'olive oil' },
+          { qty: 1, unit: 'lemon', name: 'sliced thinly' }
+        ],
+        steps: [
+          'Preheat oven to 200°C (400°F).',
+          'Place salmon and cherry tomatoes on a baking tray, drizzle with olive oil, and rub za’atar over the fish.',
+          'Top with thin lemon slices and roast for 14–16 minutes until salmon flakes easily.'
+        ]
+      },
+      {
+        id: 'espresso-mug-cake',
+        title: 'Molten Espresso Dark Chocolate Cake',
+        type: 'Dessert',
+        cuisine: 'Global Café',
+        time: 10,
+        servings: 1,
+        accent: 'bg-sage/20 text-sage',
+        desc: 'Rich single-serve chocolate cake with a gooey espresso fudge center in minutes.',
+        ingredients: [
+          { qty: 4, unit: 'tbsp', name: 'all-purpose flour' },
+          { qty: 2, unit: 'tbsp', name: 'cocoa powder' },
+          { qty: 3, unit: 'tbsp', name: 'milk' },
+          { qty: 1, unit: 'tbsp', name: 'brewed espresso' },
+          { qty: 2, unit: 'tbsp', name: 'sugar' }
+        ],
+        steps: [
+          'Whisk flour, cocoa powder, and sugar in a microwave-safe mug.',
+          'Stir in milk, espresso, and a drizzle of melted butter until smooth.',
+          'Microwave for 60–75 seconds until the top is set and the center stays fudgy.'
+        ]
+      }
+    ];
+
+    let activeFilter = 'All';
+    let favorites = JSON.parse(localStorage.getItem('sizzleai_favs') || '[]');
+
+    const grid = document.getElementById('recipeGrid');
+    const favCount = document.getElementById('favCount');
+    const modal = document.getElementById('recipeModal');
+    const modalContent = document.getElementById('modalContent');
+
+    function updateFavCount() {
+      favCount.textContent = favorites.length;
+    }
+
+    function toggleFav(id, e) {
+      if (e) e.stopPropagation();
+      if (favorites.includes(id)) {
+        favorites = favorites.filter(f => f !== id);
+      } else {
+        favorites.push(id);
+      }
+      localStorage.setItem('sizzleai_favs', JSON.stringify(favorites));
+      updateFavCount();
+      renderRecipes();
+    }
+
+    function renderRecipes() {
+      const filtered = recipes.filter(r => {
+        if (activeFilter === 'All') return true;
+        if (activeFilter === 'Savory') return r.type === 'Savory';
+        if (activeFilter === 'Dessert') return r.type === 'Dessert';
+        if (activeFilter === 'Under30') return r.time <= 30;
+        if (activeFilter === 'Favorites') return favorites.includes(r.id);
+        return true;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<p class="col-span-full text-center text-espresso/60 py-10">No recipes match this filter yet.</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(r => {
+        const isFav = favorites.includes(r.id);
+        return
